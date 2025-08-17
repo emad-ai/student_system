@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}لوحة تحكم المدير - نظام إدارة الطلاب{% endblock %}
+{% block page_name %}dashboard{% endblock %}
+
+{% block content %}
+<!-- العنوان الرئيسي -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <h1 class="h3 mb-1">لوحة تحكم المدير</h1>
+                <p class="text-muted">نظرة شاملة على نشاط النظام</p>
+            </div>
+            <div>
+                <span class="text-muted">آخر تحديث: </span>
+                <span class="fw-bold">الآن</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- الإحصائيات الرئيسية -->
+<div class="row mb-5">
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card stats-card text-center h-100">
+            <div class="card-body">
+                <div class="stats-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stats-number" data-stat="students">{{ total_students }}</div>
+                <div class="stats-label">إجمالي الطلاب</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card stats-card success text-center h-100">
+            <div class="card-body">
+                <div class="stats-icon">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <div class="stats-number" data-stat="teachers">{{ total_teachers }}</div>
+                <div class="stats-label">عدد المعلمين</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card stats-card warning text-center h-100">
+            <div class="card-body">
+                <div class="stats-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="stats-number" data-stat="courses">{{ total_courses }}</div>
+                <div class="stats-label">الدورات النشطة</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card stats-card danger text-center h-100">
+            <div class="card-body">
+                <div class="stats-icon">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stats-number" data-stat="enrollments">{{ total_enrollments }}</div>
+                <div class="stats-label">التسجيلات النشطة</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- إحصائيات الرسوم -->
+<div class="row mb-5">
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="text-success mb-2">
+                    <i class="fas fa-money-bill-wave fa-2x"></i>
+                </div>
+                <h3 class="text-success">{{ "{:,.0f}".format(total_fees) }} ريال</h3>
+                <p class="text-muted mb-0">إجمالي الرسوم المحصلة</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                <div class="text-warning mb-2">
+                    <i class="fas fa-hourglass-half fa-2x"></i>
+                </div>
+                <h3 class="text-warning">{{ pending_payments }}</h3>
+                <p class="text-muted mb-0">مدفوعات معلقة</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body text-center">
+                {% if monthly_attendance.total %}
+                    {% set attendance_rate = (monthly_attendance.present / monthly_attendance.total * 100) %}
+                {% else %}
+                    {% set attendance_rate = 0 %}
+                {% endif %}
+                <div class="text-info mb-2">
+                    <i class="fas fa-chart-pie fa-2x"></i>
+                </div>
+                <h3 class="text-info">{{ "{:.1f}".format(attendance_rate) }}%</h3>
+                <p class="text-muted mb-0">معدل الحضور الشهري</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- أحدث التسجيلات والمخططات -->
+<div class="row mb-5">
+    <!-- أحدث التسجيلات -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-clock me-2"></i>
+                    أحدث التسجيلات
+                </h5>
+                <a href="{{ url_for('admin.students') }}" class="btn btn-sm btn-outline-primary">
+                    عرض الكل
+                </a>
+            </div>
+            <div class="card-body">
+                {% if recent_enrollments %}
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>الطالب</th>
+                                    <th>الدورة</th>
+                                    <th>التاريخ</th>
+                                    <th>الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for enrollment, student, course in recent_enrollments %}
+                                    <tr>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                {% if student.profile_picture %}
+                                                    <img src="{{ url_for('static', filename='uploads/' + student.profile_picture) }}" 
+                                                         class="profile-image-small me-2" alt="صورة الطالب">
+                                                {% else %}
+                                                    <i class="fas fa-user-circle fa-lg me-2 text-muted"></i>
+                                                {% endif %}
+                                                <span>{{ student.full_name }}</span>
+                                            </div>
+                                        </td>
+                                        <td>{{ course.name }}</td>
+                                        <td>{{ enrollment.enrollment_date.strftime('%Y-%m-%d') }}</td>
+                                        <td>
+                                            {% if enrollment.payment_status == 'paid' %}
+                                                <span class="badge bg-success">مدفوع</span>
+                                            {% elif enrollment.payment_status == 'partial' %}
+                                                <span class="badge bg-warning">جزئي</span>
+                                            {% else %}
+                                                <span class="badge bg-danger">معلق</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state py-4">
+                        <i class="fas fa-user-plus"></i>
+                        <h6>لا توجد تسجيلات حديثة</h6>
+                        <p class="text-muted small">ستظهر التسجيلات الجديدة هنا</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- الدورات الأكثر شعبية -->
+    <div class="col-lg-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-star me-2"></i>
+                    الدورات الأكثر تسجيلاً
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if popular_courses %}
+                    <div class="list-group list-group-flush">
+                        {% for course_name, enrollment_count in popular_courses %}
+                            <div class="list-group-item border-0 d-flex justify-content-between align-items-center px-0">
+                                <div>
+                                    <h6 class="mb-1">{{ course_name }}</h6>
+                                    <small class="text-muted">{{ enrollment_count }} طالب مسجل</small>
+                                </div>
+                                <span class="badge bg-primary rounded-pill">{{ enrollment_count }}</span>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="empty-state py-4">
+                        <i class="fas fa-chart-bar"></i>
+                        <h6>لا توجد بيانات كافية</h6>
+                        <p class="text-muted small">ستظهر الإحصائيات عند وجود تسجيلات</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- مخطط الحضور الشهري -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-line me-2"></i>
+                    إحصائيات الحضور الشهري
+                </h5>
+                <a href="{{ url_for('admin.statistics') }}" class="btn btn-sm btn-outline-primary">
+                    تفاصيل أكثر
+                </a>
+            </div>
+            <div class="card-body">
+                {% if monthly_attendance.total %}
+                    <div class="row text-center mb-4">
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="text-success">
+                                    <i class="fas fa-check-circle fa-2x"></i>
+                                </div>
+                                <h4 class="text-success mt-2">{{ monthly_attendance.present or 0 }}</h4>
+                                <small class="text-muted">حاضر</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="text-danger">
+                                    <i class="fas fa-times-circle fa-2x"></i>
+                                </div>
+                                <h4 class="text-danger mt-2">{{ monthly_attendance.absent or 0 }}</h4>
+                                <small class="text-muted">غائب</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="text-primary">
+                                    <i class="fas fa-users fa-2x"></i>
+                                </div>
+                                <h4 class="text-primary mt-2">{{ monthly_attendance.total or 0 }}</h4>
+                                <small class="text-muted">إجمالي الجلسات</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <div class="text-info">
+                                    <i class="fas fa-percentage fa-2x"></i>
+                                </div>
+                                <h4 class="text-info mt-2">{{ "{:.1f}".format(attendance_rate) }}%</h4>
+                                <small class="text-muted">معدل الحضور</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- مخطط دائري للحضور -->
+                    <div class="chart-container">
+                        <canvas id="attendanceChart"></canvas>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <i class="fas fa-calendar-times"></i>
+                        <h5>لا توجد بيانات حضور</h5>
+                        <p>ستظهر إحصائيات الحضور عند تسجيل الجلسات</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- روابط سريعة -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>
+                    إجراءات سريعة
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <a href="{{ url_for('admin.add_student') }}" class="btn btn-primary w-100">
+                            <i class="fas fa-user-plus d-block fa-2x mb-2"></i>
+                            إضافة طالب جديد
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <a href="{{ url_for('admin.add_teacher') }}" class="btn btn-success w-100">
+                            <i class="fas fa-chalkboard-teacher d-block fa-2x mb-2"></i>
+                            إضافة معلم جديد
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <a href="{{ url_for('admin.add_course') }}" class="btn btn-warning w-100">
+                            <i class="fas fa-book-open d-block fa-2x mb-2"></i>
+                            إضافة دورة جديدة
+                        </a>
+                    </div>
+                    <div class="col-lg-3 col-md-6 mb-3">
+                        <a href="{{ url_for('admin.statistics') }}" class="btn btn-info w-100">
+                            <i class="fas fa-chart-bar d-block fa-2x mb-2"></i>
+                            عرض الإحصائيات
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // مخطط الحضور الدائري
+    {% if monthly_attendance.total %}
+        const attendanceCtx = document.getElementById('attendanceChart');
+        if (attendanceCtx) {
+            new Chart(attendanceCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['حاضر', 'غائب'],
+                    datasets: [{
+                        data: [{{ monthly_attendance.present or 0 }}, {{ monthly_attendance.absent or 0 }}],
+                        backgroundColor: ['#28a745', '#dc3545'],
+                        borderWidth: 2,
+                        borderColor: '#fff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    {% endif %}
+});
+</script>
+{% endblock %}

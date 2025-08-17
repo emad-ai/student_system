@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}اتصل بنا{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-envelope ms-2"></i>
+                        اتصل بنا
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h5 class="text-primary mb-3">معلومات التواصل</h5>
+                            <div class="contact-info">
+                                <div class="mb-3">
+                                    <i class="fas fa-map-marker-alt text-danger ms-2"></i>
+                                    <strong>العنوان:</strong><br>
+                                    <span class="text-muted"> Ibb , Yemen  </span>
+                                </div>
+                                <div class="mb-3">
+                                    <i class="fas fa-phone text-success ms-2"></i>
+                                    <strong>الهاتف:</strong><br>
+                                    <span class="text-muted">+967 775914784</span>
+                                </div>
+                                <div class="mb-3">
+                                    <i class="fas fa-envelope text-info ms-2"></i>
+                                    <strong>البريد الإلكتروني:</strong><br>
+                                    <span class="text-muted">emadaladeep775@gmail.com</span>
+                                </div>
+                                <div class="mb-3">
+                                    <i class="fas fa-clock text-warning ms-2"></i>
+                                    <strong>ساعات العمل:</strong><br>
+                                    <span class="text-muted">الأحد - الاربعاء: 8:00 ص - 5:00 م</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="text-primary mb-3">أرسل رسالة</h5>
+                            <form>
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">الاسم</label>
+                                    <input type="text" class="form-control" id="name" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">البريد الإلكتروني</label>
+                                    <input type="email" class="form-control" id="email" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="subject" class="form-label">الموضوع</label>
+                                    <input type="text" class="form-control" id="subject" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="message" class="form-label">الرسالة</label>
+                                    <textarea class="form-control" id="message" rows="5" required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane ms-1"></i>
+                                    إرسال الرسالة
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

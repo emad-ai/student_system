@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+
+{% block title %}تقييم المعلم - {{ teacher.full_name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-star ms-2"></i>
+                        تقييم المعلم
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <!-- معلومات المعلم والدورة -->
+                    <div class="alert alert-info mb-4">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-chalkboard-teacher ms-1"></i> المعلم:</h6>
+                                <p class="mb-0">{{ teacher.full_name }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-book ms-1"></i> الدورة:</h6>
+                                <p class="mb-0">{{ course.name }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- نموذج التقييم -->
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="row">
+                            <!-- معايير التقييم -->
+                            <div class="col-12">
+                                <h5 class="text-primary mb-3">معايير التقييم</h5>
+                                <p class="text-muted mb-4">قيّم المعلم من 1 (ضعيف جداً) إلى 5 (ممتاز) في كل معيار:</p>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.teaching_quality.id }}" class="form-label">
+                                    <i class="fas fa-graduation-cap ms-1 text-primary"></i>
+                                    {{ form.teaching_quality.label.text }}
+                                </label>
+                                {{ form.teaching_quality(class="form-select") }}
+                                {% if form.teaching_quality.errors %}
+                                    <div class="text-danger">{{ form.teaching_quality.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.communication.id }}" class="form-label">
+                                    <i class="fas fa-comments ms-1 text-info"></i>
+                                    {{ form.communication.label.text }}
+                                </label>
+                                {{ form.communication(class="form-select") }}
+                                {% if form.communication.errors %}
+                                    <div class="text-danger">{{ form.communication.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.punctuality.id }}" class="form-label">
+                                    <i class="fas fa-clock ms-1 text-warning"></i>
+                                    {{ form.punctuality.label.text }}
+                                </label>
+                                {{ form.punctuality(class="form-select") }}
+                                {% if form.punctuality.errors %}
+                                    <div class="text-danger">{{ form.punctuality.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.knowledge.id }}" class="form-label">
+                                    <i class="fas fa-brain ms-1 text-success"></i>
+                                    {{ form.knowledge.label.text }}
+                                </label>
+                                {{ form.knowledge(class="form-select") }}
+                                {% if form.knowledge.errors %}
+                                    <div class="text-danger">{{ form.knowledge.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.interaction.id }}" class="form-label">
+                                    <i class="fas fa-user-friends ms-1 text-danger"></i>
+                                    {{ form.interaction.label.text }}
+                                </label>
+                                {{ form.interaction(class="form-select") }}
+                                {% if form.interaction.errors %}
+                                    <div class="text-danger">{{ form.interaction.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+
+                            <!-- التعليقات -->
+                            <div class="col-12 mb-3">
+                                <hr class="my-4">
+                                <h5 class="text-primary mb-3">التعليقات والاقتراحات</h5>
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.comments.id }}" class="form-label">
+                                    <i class="fas fa-comment ms-1"></i>
+                                    {{ form.comments.label.text }}
+                                </label>
+                                {{ form.comments(class="form-control", rows="4", placeholder="شارك تعليقاتك حول أداء المعلم...") }}
+                                {% if form.comments.errors %}
+                                    <div class="text-danger">{{ form.comments.errors[0] }}</div>
+                                {% endif %}
+                                <div class="form-text">اختياري - حد أقصى 500 حرف</div>
+                            </div>
+
+                            <div class="col-12 mb-3">
+                                <label for="{{ form.suggestions.id }}" class="form-label">
+                                    <i class="fas fa-lightbulb ms-1"></i>
+                                    {{ form.suggestions.label.text }}
+                                </label>
+                                {{ form.suggestions(class="form-control", rows="4", placeholder="اقتراحاتك لتحسين أداء المعلم...") }}
+                                {% if form.suggestions.errors %}
+                                    <div class="text-danger">{{ form.suggestions.errors[0] }}</div>
+                                {% endif %}
+                                <div class="form-text">اختياري - حد أقصى 500 حرف</div>
+                            </div>
+
+                            <!-- الخصوصية -->
+                            <div class="col-12 mb-4">
+                                <div class="form-check">
+                                    {{ form.is_anonymous(class="form-check-input") }}
+                                    <label class="form-check-label" for="{{ form.is_anonymous.id }}">
+                                        <i class="fas fa-user-secret ms-1"></i>
+                                        {{ form.is_anonymous.label.text }}
+                                    </label>
+                                    <div class="form-text">إذا كان محدداً، لن يتمكن المعلم من معرفة هويتك</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- أزرار الإجراءات -->
+                        <div class="row">
+                            <div class="col-12">
+                                <hr>
+                                <div class="d-flex justify-content-between">
+                                    <a href="{{ url_for('student.evaluations') }}" class="btn btn-secondary">
+                                        <i class="fas fa-arrow-right ms-1"></i>
+                                        إلغاء
+                                    </a>
+                                    {{ form.submit(class="btn btn-primary") }}
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- نصائح للتقييم -->
+            <div class="card mt-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle ms-1"></i>
+                        نصائح للتقييم الفعال
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="fas fa-check text-success ms-1"></i> كن صادقاً وموضوعياً في تقييمك</li>
+                                <li class="mb-2"><i class="fas fa-check text-success ms-1"></i> ركز على الأداء وليس الشخصية</li>
+                                <li class="mb-2"><i class="fas fa-check text-success ms-1"></i> اذكر أمثلة محددة في التعليقات</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <ul class="list-unstyled">
+                                <li class="mb-2"><i class="fas fa-check text-success ms-1"></i> قدم اقتراحات بناءة للتحسين</li>
+                                <li class="mb-2"><i class="fas fa-check text-success ms-1"></i> تذكر أن التقييم يساعد في التطوير</li>
+                                <li class="mb-2"><i class="fas fa-check text-success ms-1"></i> استخدم لغة مهذبة ومحترمة</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

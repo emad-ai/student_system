@@ -1,0 +1,339 @@
+{% extends "base.html" %}
+
+{% block title %}إدارة الطلاب - نظام إدارة الطلاب{% endblock %}
+{% block page_name %}students{% endblock %}
+
+{% block content %}
+<!-- العنوان والفلاتر -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+                <h1 class="h3 mb-1">إدارة الطلاب</h1>
+                <p class="text-muted">عرض وإدارة جميع الطلاب المسجلين</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ url_for('admin.add_student') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-2"></i>
+                    إضافة طالب جديد
+                </a>
+                <button type="button" class="btn btn-success" id="exportStudents">
+                    <i class="fas fa-download me-2"></i>
+                    تصدير CSV
+                </button>
+            </div>
+        </div>
+        
+        <!-- فلاتر البحث -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="GET" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">البحث</label>
+                        <input type="text" name="search" class="form-control" 
+                               placeholder="البحث بالاسم أو البريد أو الهاتف..." 
+                               value="{{ search }}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">الدورة</label>
+                        <select name="course" class="form-select">
+                            <option value="">جميع الدورات</option>
+                            {% for course in courses %}
+                                <option value="{{ course.id }}" 
+                                        {{ 'selected' if course_filter == course.id|string }}>
+                                    {{ course.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">الحالة</label>
+                        <select name="status" class="form-select">
+                            <option value="">جميع الحالات</option>
+                            <option value="active" {{ 'selected' if status_filter == 'active' }}>نشط</option>
+                            <option value="inactive" {{ 'selected' if status_filter == 'inactive' }}>غير نشط</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-outline-primary">
+                                <i class="fas fa-search"></i>
+                            </button>
+                            <a href="{{ url_for('admin.students') }}" class="btn btn-outline-secondary">
+                                <i class="fas fa-times"></i>
+                            </a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- جدول الطلاب -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-users me-2"></i>
+                    قائمة الطلاب ({{ students.total }})
+                </h5>
+                <div class="d-flex align-items-center gap-3">
+                    <small class="text-muted">
+                        عرض {{ students.items|length }} من {{ students.total }}
+                    </small>
+                </div>
+            </div>
+            
+            {% if students.items %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0 data-table">
+                        <thead class="table-light">
+                            <tr>
+                                <th>الطالب</th>
+                                <th>معلومات الاتصال</th>
+                                <th>الجنس</th>
+                                <th>تاريخ التسجيل</th>
+                                <th>الحالة</th>
+                                <th class="text-center">الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students.items %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if student.profile_picture %}
+                                                <img src="{{ url_for('static', filename='uploads/' + student.profile_picture) }}" 
+                                                     class="profile-image-small me-3" alt="صورة الطالب">
+                                            {% else %}
+                                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3"
+                                                     style="width: 40px; height: 40px;">
+                                                    {{ student.full_name[0] if student.full_name else 'ط' }}
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-0">{{ student.full_name }}</h6>
+                                                <small class="text-muted">{{ student.username }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <div>
+                                            <div class="small">
+                                                <i class="fas fa-envelope me-1"></i>
+                                                {{ student.email }}
+                                            </div>
+                                            {% if student.phone %}
+                                                <div class="small text-muted">
+                                                    <i class="fas fa-phone me-1"></i>
+                                                    {{ student.phone }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        {% if student.gender == 'male' %}
+                                            <span class="badge bg-primary">ذكر</span>
+                                        {% elif student.gender == 'female' %}
+                                            <span class="badge bg-info">أنثى</span>
+                                        {% else %}
+                                            <span class="text-muted">غير محدد</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="text-muted">{{ student.created_at.strftime('%Y-%m-%d') }}</span>
+                                    </td>
+                                    <td>
+                                        {% if student.is_active %}
+                                            <span class="badge bg-success">نشط</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">غير نشط</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ url_for('admin.edit_student', student_id=student.id) }}" 
+                                               class="btn btn-sm btn-outline-primary" title="تعديل">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-outline-info" 
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#studentModal{{ student.id }}" title="عرض">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            {% if student.is_active %}
+                                                <form method="POST" action="{{ url_for('admin.delete_student', student_id=student.id) }}" 
+                                                      class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                            data-confirm="هل أنت متأكد من إلغاء تفعيل الطالب {{ student.full_name }}؟"
+                                                            title="إلغاء التفعيل">
+                                                        <i class="fas fa-user-slash"></i>
+                                                    </button>
+                                                </form>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- ترقيم الصفحات -->
+                {% if students.pages > 1 %}
+                    <div class="card-footer">
+                        <nav aria-label="ترقيم الصفحات">
+                            <ul class="pagination justify-content-center mb-0">
+                                {% if students.has_prev %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('admin.students', page=students.prev_num, search=search, course=course_filter, status=status_filter) }}">
+                                            السابق
+                                        </a>
+                                    </li>
+                                {% endif %}
+                                
+                                {% for page_num in students.iter_pages() %}
+                                    {% if page_num %}
+                                        {% if page_num != students.page %}
+                                            <li class="page-item">
+                                                <a class="page-link" href="{{ url_for('admin.students', page=page_num, search=search, course=course_filter, status=status_filter) }}">
+                                                    {{ page_num }}
+                                                </a>
+                                            </li>
+                                        {% else %}
+                                            <li class="page-item active">
+                                                <span class="page-link">{{ page_num }}</span>
+                                            </li>
+                                        {% endif %}
+                                    {% else %}
+                                        <li class="page-item disabled">
+                                            <span class="page-link">...</span>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                {% if students.has_next %}
+                                    <li class="page-item">
+                                        <a class="page-link" href="{{ url_for('admin.students', page=students.next_num, search=search, course=course_filter, status=status_filter) }}">
+                                            التالي
+                                        </a>
+                                    </li>
+                                {% endif %}
+                            </ul>
+                        </nav>
+                    </div>
+                {% endif %}
+            {% else %}
+                <div class="card-body">
+                    <div class="empty-state">
+                        <i class="fas fa-users"></i>
+                        <h5>لا توجد طلاب</h5>
+                        <p>لم يتم العثور على طلاب مطابقين للمعايير المحددة</p>
+                        {% if search or course_filter or status_filter %}
+                            <a href="{{ url_for('admin.students') }}" class="btn btn-outline-primary">
+                                إزالة الفلاتر
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('admin.add_student') }}" class="btn btn-primary">
+                                إضافة أول طالب
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- نوافذ منبثقة لعرض تفاصيل الطلاب -->
+{% for student in students.items %}
+    <div class="modal fade" id="studentModal{{ student.id }}" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">تفاصيل الطالب: {{ student.full_name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-3">
+                            {% if student.profile_picture %}
+                                <img src="{{ url_for('static', filename='uploads/' + student.profile_picture) }}" 
+                                     class="profile-image mb-3" alt="صورة الطالب">
+                            {% else %}
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center mx-auto mb-3"
+                                     style="width: 100px; height: 100px; font-size: 2rem;">
+                                    {{ student.full_name[0] if student.full_name else 'ط' }}
+                                </div>
+                            {% endif %}
+                            <h5>{{ student.full_name }}</h5>
+                            <p class="text-muted">{{ student.username }}</p>
+                        </div>
+                        <div class="col-md-8">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th width="40%">البريد الإلكتروني:</th>
+                                    <td>{{ student.email }}</td>
+                                </tr>
+                                <tr>
+                                    <th>رقم الهاتف:</th>
+                                    <td>{{ student.phone or 'غير محدد' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>تاريخ الميلاد:</th>
+                                    <td>
+                                        {% if student.date_of_birth %}
+                                            {{ student.date_of_birth.strftime('%Y-%m-%d') }}
+                                        {% else %}
+                                            غير محدد
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>الجنس:</th>
+                                    <td>
+                                        {% if student.gender == 'male' %}
+                                            ذكر
+                                        {% elif student.gender == 'female' %}
+                                            أنثى
+                                        {% else %}
+                                            غير محدد
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th>العنوان:</th>
+                                    <td>{{ student.address or 'غير محدد' }}</td>
+                                </tr>
+                                <tr>
+                                    <th>تاريخ التسجيل:</th>
+                                    <td>{{ student.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                                </tr>
+                                <tr>
+                                    <th>الحالة:</th>
+                                    <td>
+                                        {% if student.is_active %}
+                                            <span class="badge bg-success">نشط</span>
+                                        {% else %}
+                                            <span class="badge bg-danger">غير نشط</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">إغلاق</button>
+                    <a href="{{ url_for('admin.edit_student', student_id=student.id) }}" class="btn btn-primary">
+                        تعديل
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endfor %}
+{% endblock %}

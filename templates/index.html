@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}الرئيسية - نظام إدارة الطلاب{% endblock %}
+{% block page_name %}dashboard{% endblock %}
+
+{% block content %}
+<!-- القسم الترحيبي -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="hero-section bg-primary text-white rounded-3 p-5 text-center">
+            <h1 class="display-4 fw-bold mb-3">مرحباً بكم في نظام إدارة الطلاب</h1>
+            <p class="lead mb-4">منصة شاملة لإدارة الطلاب والدورات التدريبية بطريقة حديثة وفعالة</p>
+            {% if not current_user.is_authenticated %}
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="{{ url_for('auth.register') }}" class="btn btn-light btn-lg px-5">
+                        <i class="fas fa-user-plus me-2"></i>
+                        سجل الآن
+                    </a>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline-light btn-lg px-5">
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        تسجيل الدخول
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- إحصائيات عامة -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="h3 mb-4">إحصائيات عامة</h2>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card stats-card text-center h-100">
+            <div class="card-body">
+                <div class="stats-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stats-number">{{ total_students }}</div>
+                <div class="stats-label">إجمالي الطلاب</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card stats-card success text-center h-100">
+            <div class="card-body">
+                <div class="stats-icon">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                </div>
+                <div class="stats-number">{{ total_teachers }}</div>
+                <div class="stats-label">عدد المعلمين</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card stats-card warning text-center h-100">
+            <div class="card-body">
+                <div class="stats-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="stats-number">{{ total_courses }}</div>
+                <div class="stats-label">الدورات المتاحة</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-3 col-md-6 mb-4">
+        <div class="card stats-card danger text-center h-100">
+            <div class="card-body">
+                <div class="stats-icon">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stats-number">{{ total_enrollments }}</div>
+                <div class="stats-label">التسجيلات النشطة</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- أحدث الدورات -->
+<div class="row mb-5">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h3 mb-0">أحدث الدورات</h2>
+            <a href="{{ url_for('main.courses') }}" class="btn btn-primary">
+                عرض جميع الدورات
+                <i class="fas fa-arrow-left ms-2"></i>
+            </a>
+        </div>
+    </div>
+    
+    {% if latest_courses %}
+        {% for course in latest_courses %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="card h-100 interactive-card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ course.name }}</h5>
+                        <p class="card-text text-muted">
+                            {{ course.description[:100] + '...' if course.description and course.description|length > 100 else course.description or 'لا يوجد وصف متاح' }}
+                        </p>
+                        
+                        <div class="course-meta text-muted small mb-3">
+                            {% if course.teacher %}
+                                <div><i class="fas fa-user me-2"></i>{{ course.teacher.full_name }}</div>
+                            {% endif %}
+                            {% if course.duration_hours %}
+                                <div><i class="fas fa-clock me-2"></i>{{ course.duration_hours }} ساعة</div>
+                            {% endif %}
+                            {% if course.fee %}
+                                <div><i class="fas fa-money-bill me-2"></i>{{ course.fee }} ريال</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex justify-content-between align-items-center">
+                            <a href="{{ url_for('main.course_detail', course_id=course.id) }}" 
+                               class="btn btn-primary btn-sm">
+                                عرض التفاصيل
+                            </a>
+                            {% if course.is_active %}
+                                <span class="badge bg-success">متاحة</span>
+                            {% else %}
+                                <span class="badge bg-secondary">غير متاحة</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="col-12">
+            <div class="empty-state">
+                <i class="fas fa-book-open"></i>
+                <h5>لا توجد دورات متاحة حالياً</h5>
+                <p>سيتم إضافة دورات جديدة قريباً</p>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- المميزات -->
+<div class="row mb-5">
+    <div class="col-12">
+        <h2 class="h3 mb-4 text-center">مميزات النظام</h2>
+    </div>
+    
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-primary mb-3">
+                    <i class="fas fa-user-graduate fa-3x"></i>
+                </div>
+                <h5 class="card-title">إدارة شاملة للطلاب</h5>
+                <p class="card-text">
+                    نظام متكامل لإدارة معلومات الطلاب وتتبع تقدمهم الأكاديمي
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-success mb-3">
+                    <i class="fas fa-calendar-check fa-3x"></i>
+                </div>
+                <h5 class="card-title">تتبع الحضور</h5>
+                <p class="card-text">
+                    نظام متطور لتسجيل ومتابعة حضور الطلاب في جميع الجلسات
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-info mb-3">
+                    <i class="fas fa-chart-bar fa-3x"></i>
+                </div>
+                <h5 class="card-title">تقارير وإحصائيات</h5>
+                <p class="card-text">
+                    تقارير تفصيلية وإحصائيات شاملة لمتابعة الأداء والتطور
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-warning mb-3">
+                    <i class="fas fa-star fa-3x"></i>
+                </div>
+                <h5 class="card-title">إدارة الدرجات</h5>
+                <p class="card-text">
+                    نظام متقدم لإدارة وتتبع درجات الطلاب في جميع المواد
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-danger mb-3">
+                    <i class="fas fa-mobile-alt fa-3x"></i>
+                </div>
+                <h5 class="card-title">تصميم متجاوب</h5>
+                <p class="card-text">
+                    واجهة سهلة الاستخدام تعمل على جميع الأجهزة والشاشات
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card text-center h-100">
+            <div class="card-body">
+                <div class="text-secondary mb-3">
+                    <i class="fas fa-shield-alt fa-3x"></i>
+                </div>
+                <h5 class="card-title">أمان عالي</h5>
+                <p class="card-text">
+                    نظام أمان متقدم لحماية البيانات وضمان الخصوصية
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- دعوة للعمل -->
+{% if not current_user.is_authenticated %}
+<div class="row">
+    <div class="col-12">
+        <div class="card bg-light text-center">
+            <div class="card-body py-5">
+                <h3 class="card-title">ابدأ رحلتك التعليمية معنا</h3>
+                <p class="card-text lead">انضم إلى آلاف الطلاب واستفد من دوراتنا التدريبية المتميزة</p>
+                <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg px-5">
+                    <i class="fas fa-rocket me-2"></i>
+                    ابدأ الآن
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

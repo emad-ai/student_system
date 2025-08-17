@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}تفاصيل التقييم{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card shadow">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h4 class="mb-0">
+                        <i class="fas fa-star ms-2"></i>
+                        تفاصيل التقييم
+                    </h4>
+                    <span class="badge bg-light text-dark">
+                        {{ evaluation.created_at.strftime('%Y-%m-%d') }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <!-- معلومات أساسية -->
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-chalkboard-teacher text-primary ms-1"></i>
+                                        المعلم
+                                    </h6>
+                                    <p class="card-text">{{ evaluation.teacher.full_name }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <h6 class="card-title">
+                                        <i class="fas fa-book text-info ms-1"></i>
+                                        الدورة
+                                    </h6>
+                                    <p class="card-text">{{ evaluation.course.name }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- التقييم العام -->
+                    <div class="text-center mb-4">
+                        <div class="card bg-gradient-success text-white">
+                            <div class="card-body">
+                                <h3 class="mb-2">{{ evaluation.overall_rating }}/5.0</h3>
+                                <div class="mb-2">
+                                    {% for i in range(1, 6) %}
+                                        {% if i <= evaluation.overall_rating %}
+                                            <i class="fas fa-star fa-lg"></i>
+                                        {% else %}
+                                            <i class="far fa-star fa-lg"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
+                                <span class="badge bg-light text-dark fs-6">{{ evaluation.get_rating_text() }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- تفاصيل المعايير -->
+                    <div class="mb-4">
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-chart-bar ms-2"></i>
+                            تفاصيل المعايير
+                        </h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <div class="evaluation-criterion">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span><i class="fas fa-graduation-cap text-primary ms-1"></i> جودة التدريس</span>
+                                        <span class="badge bg-primary">{{ evaluation.teaching_quality }}/5</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-primary" style="width: {{ (evaluation.teaching_quality / 5) * 100 }}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="evaluation-criterion">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span><i class="fas fa-comments text-info ms-1"></i> التواصل</span>
+                                        <span class="badge bg-info">{{ evaluation.communication }}/5</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-info" style="width: {{ (evaluation.communication / 5) * 100 }}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="evaluation-criterion">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span><i class="fas fa-clock text-warning ms-1"></i> الالتزام بالوقت</span>
+                                        <span class="badge bg-warning">{{ evaluation.punctuality }}/5</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-warning" style="width: {{ (evaluation.punctuality / 5) * 100 }}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="evaluation-criterion">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span><i class="fas fa-brain text-success ms-1"></i> المعرفة والخبرة</span>
+                                        <span class="badge bg-success">{{ evaluation.knowledge }}/5</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-success" style="width: {{ (evaluation.knowledge / 5) * 100 }}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <div class="evaluation-criterion">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <span><i class="fas fa-user-friends text-danger ms-1"></i> التفاعل مع الطلاب</span>
+                                        <span class="badge bg-danger">{{ evaluation.interaction }}/5</span>
+                                    </div>
+                                    <div class="progress">
+                                        <div class="progress-bar bg-danger" style="width: {{ (evaluation.interaction / 5) * 100 }}%"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- التعليقات والاقتراحات -->
+                    {% if evaluation.comments or evaluation.suggestions %}
+                    <div class="mb-4">
+                        <h5 class="text-primary mb-3">
+                            <i class="fas fa-comment-dots ms-2"></i>
+                            التعليقات والاقتراحات
+                        </h5>
+                        
+                        {% if evaluation.comments %}
+                        <div class="card mb-3">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-comment ms-1"></i>
+                                    التعليقات
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-0">{{ evaluation.comments }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        
+                        {% if evaluation.suggestions %}
+                        <div class="card">
+                            <div class="card-header bg-light">
+                                <h6 class="mb-0">
+                                    <i class="fas fa-lightbulb ms-1"></i>
+                                    اقتراحات للتحسين
+                                </h6>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-0">{{ evaluation.suggestions }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <!-- معلومات إضافية -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-user-secret text-muted ms-1"></i>
+                                <span class="text-muted">الخصوصية: </span>
+                                <span class="badge bg-{{ 'warning' if evaluation.is_anonymous else 'info' }} me-2">
+                                    {{ 'مجهول' if evaluation.is_anonymous else 'علني' }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-calendar text-muted ms-1"></i>
+                                <span class="text-muted">آخر تحديث: </span>
+                                <span>{{ evaluation.updated_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- أزرار الإجراءات -->
+                    <hr class="my-4">
+                    <div class="d-flex justify-content-between">
+                        <a href="{{ url_for('student.evaluations') }}" class="btn btn-secondary">
+                            <i class="fas fa-arrow-right ms-1"></i>
+                            العودة للتقييمات
+                        </a>
+                        <div>
+                            <button onclick="window.print()" class="btn btn-outline-primary">
+                                <i class="fas fa-print ms-1"></i>
+                                طباعة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.evaluation-criterion {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 8px;
+    border: 1px solid #dee2e6;
+}
+
+.progress {
+    height: 8px;
+}
+
+@media print {
+    .btn, .card-header {
+        display: none !important;
+    }
+}
+</style>
+{% endblock %}
